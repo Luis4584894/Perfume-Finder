@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+<meta charset="UTF-8">
+<title>Perfume Finder PRO</title>
+
+<style>
+
+body{
+font-family:Arial;
+background:#f5f5f5;
+text-align:center;
+margin:0;
+transition:0.3s;
+}
+
+.dark{
+background:#111;
+color:white;
+}
+
+nav{
+background:#eae6df;
+padding:15px;
+border-radius:20px;
+width:80%;
+margin:auto;
+margin-top:20px;
+}
+
+.dark nav{
+background:#222;
+}
+
+nav button{
+background:none;
+border:none;
+margin:10px;
+font-size:16px;
+cursor:pointer;
+}
+
+section{
+display:none;
+padding:20px;
+}
+
+.activePage{
+display:block;
+}
+
+.notes{
+max-width:1000px;
+margin:auto;
+}
+
+.noteBtn{
+margin:6px;
+padding:10px 16px;
+border:none;
+border-radius:25px;
+background:#111;
+color:white;
+cursor:pointer;
+}
+
+.noteBtn.active{
+background:#ff8fa3;
+}
+
+#results{
+margin-top:30px;
+display:flex;
+flex-wrap:wrap;
+justify-content:center;
+}
+
+.card{
+background:white;
+padding:15px;
+margin:10px;
+border-radius:12px;
+width:230px;
+box-shadow:0 4px 10px rgba(0,0,0,0.2);
+cursor:pointer;
+}
+
+.dark .card{
+background:#1c1c1c;
+}
+
+.card img{
+width:140px;
+border-radius:10px;
+}
+
+img{
+width:250px;
+border-radius:10px;
+margin:10px;
+}
+
+.search{
+margin-top:20px;
+}
+
+.modal{
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+background:rgba(0,0,0,0.8);
+display:none;
+justify-content:center;
+align-items:center;
+}
+
+.modalContent{
+background:white;
+padding:30px;
+border-radius:15px;
+max-width:500px;
+}
+
+.modal img{
+width:200px;
+}
+
+.similar{
+margin-top:20px;
+}
+
+</style>
+</head>
+
+<body>
+
+<nav>
+<button onclick="showPage('inicio')">Inicio</button>
+<button onclick="showPage('notas')">Notas</button>
+<button onclick="showPage('temporadas')">Temporadas</button>
+<button onclick="toggleDark()">Modo oscuro</button>
+</nav>
+
+<section id="inicio" class="activePage">
+
+<h1>Perfume Finder</h1>
+<p>Encuentra perfumes según las notas que te gustan.</p>
+
+<img src="https://images.unsplash.com/photo-1594035910387-fea47794261f">
+<img src="https://images.unsplash.com/photo-1587017539504-67cfbddac569">
+<img src="https://images.unsplash.com/photo-1615634260167-c8cdede054de">
+
+</section>
+
+<section id="notas">
+
+<h2>Selecciona notas</h2>
+<div class="notes" id="notes"></div>
+
+<div class="search">
+<input type="text" id="search" placeholder="Buscar perfume o marca">
+<button onclick="filterPerfumes()">Buscar</button>
+</div>
+
+<h2>Resultados</h2>
+<div id="results"></div>
+
+</section>
+
+<section id="temporadas">
+
+<h2>Perfumes por temporada</h2>
+
+<img src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e">
+<p><b>Verano</b> — perfumes cítricos y acuáticos.</p>
+
+<img src="https://images.unsplash.com/photo-1484318571209-661cf29a69c3">
+<p><b>Invierno</b> — perfumes cálidos con vainilla y ámbar.</p>
+
+<img src="https://images.unsplash.com/photo-1490750967868-88aa4486c946">
+<p><b>Primavera</b> — fragancias florales.</p>
+
+<img src="https://images.unsplash.com/photo-1506744038136-46273834b3fb">
+<p><b>Otoño</b> — perfumes amaderados.</p>
+
+</section>
+
+
+<div class="modal" id="modal">
+<div class="modalContent" id="modalContent"></div>
+</div>
+
+
+<script>
+
+function showPage(page){
+document.querySelectorAll("section").forEach(s=>{
+s.classList.remove("activePage")
+})
+document.getElementById(page).classList.add("activePage")
+}
+
+function toggleDark(){
+document.body.classList.toggle("dark")
+}
+
+const notesList=[
+"Bergamota","Limón","Mandarina","Naranja","Pomelo","Lima","Yuzu","Neroli",
+"Manzana","Pera","Durazno","Mango","Piña","Fresa","Frambuesa","Ciruela",
+"Coco","Almendra","Avellana","Pistacho",
+"Rosa","Jazmín","Lavanda","Violeta","Iris","Magnolia","Peonía","Geranio",
+"Tuberosa","Gardenia","Flor de azahar","Ylang-ylang",
+"Menta","Romero","Albahaca","Salvia","Tomillo",
+"Cardamomo","Clavo","Jengibre","Azafrán","Canela","Pimienta Negra","Pimienta Rosa",
+"Vainilla","Caramelo","Chocolate","Miel","Praliné","Azúcar",
+"Sándalo","Cedro","Vetiver","Patchouli","Incienso","Mirra","Benjuí",
+"Ámbar","Almizcle","Tonka","Cuero","Humo","Musgo de Roble","Oud",
+"Café","Té","Whisky","Ron"
+]
+
+const basePerfumes=[
+["Dior Sauvage","https://fimgs.net/mdimg/perfume/375x500.31861.jpg"],
+["Bleu de Chanel","https://fimgs.net/mdimg/perfume/375x500.9099.jpg"],
+["Versace Eros","https://fimgs.net/mdimg/perfume/375x500.16657.jpg"],
+["Creed Aventus","https://fimgs.net/mdimg/perfume/375x500.9828.jpg"],
+["Ultra Male","https://fimgs.net/mdimg/perfume/375x500.30947.jpg"],
+["Black Opium","https://fimgs.net/mdimg/perfume/375x500.25324.jpg"],
+["Light Blue","https://fimgs.net/mdimg/perfume/375x500.1068.jpg"],
+["Mandarino di Amalfi","https://fimgs.net/mdimg/perfume/375x500.17454.jpg"],
+["Orange Sanguine","https://fimgs.net/mdimg/perfume/375x500.16938.jpg"],
+["Terre d'Hermes","https://fimgs.net/mdimg/perfume/375x500.17.jpg"]
+]
+
+const perfumes=[]
+
+function randomNotes(){
+let notes=[]
+for(let i=0;i<3;i++){
+notes.push(notesList[Math.floor(Math.random()*notesList.length)])
+}
+return notes
+}
+
+function randomPrice(){
+return Math.floor(Math.random()*5000)+1000
+}
+
+for(let i=0;i<500;i++){
+let base=basePerfumes[i%basePerfumes.length]
+perfumes.push({
+name:base[0]+" "+(i+1),
+image:base[1],
+top:randomNotes(),
+heart:randomNotes(),
+base:randomNotes(),
+price:randomPrice()
+})
+}
+
+let selectedNotes=[]
+
+const notesDiv=document.getElementById("notes")
+
+notesList.forEach(note=>{
+let btn=document.createElement("button")
+btn.className="noteBtn"
+btn.innerText=note
+
+btn.onclick=()=>{
+btn.classList.toggle("active")
+
+if(selectedNotes.includes(note)){
+selectedNotes=selectedNotes.filter(n=>n!==note)
+}else{
+selectedNotes.push(note)
+}
+
+filterPerfumes()
+}
+
+notesDiv.appendChild(btn)
+})
+
+function similarity(p){
+let all=[...p.top,...p.heart,...p.base]
+if(selectedNotes.length===0) return 100
+let match=0
+selectedNotes.forEach(n=>{
+if(all.includes(n)) match++
+})
+return Math.round((match/selectedNotes.length)*100)
+}
+
+function filterPerfumes(){
+
+const results=document.getElementById("results")
+results.innerHTML=""
+
+let search=document.getElementById("search").value.toLowerCase()
+
+let filtered=perfumes.filter(p=>{
+let matchNotes=selectedNotes.length===0 ||
+[...p.top,...p.heart,...p.base].some(n=>selectedNotes.includes(n))
+
+let matchSearch=p.name.toLowerCase().includes(search)
+
+return matchNotes && matchSearch
+})
+
+filtered.sort((a,b)=>similarity(b)-similarity(a))
+
+filtered.forEach(p=>{
+createCard(p,results)
+})
+
+}
+
+function createCard(p,container){
+
+let percent=similarity(p)
+
+let card=document.createElement("div")
+card.className="card"
+
+card.innerHTML=
+"<img src='"+p.image+"'><h3>"+p.name+"</h3>"+
+"<p><b>Precio:</b> $"+p.price+" MXN</p>"+
+"<p><b>Coincidencia:</b> "+percent+"%</p>"
+
+card.onclick=()=>openPerfume(p)
+
+container.appendChild(card)
+}
+
+function openPerfume(p){
+
+let modal=document.getElementById("modal")
+let content=document.getElementById("modalContent")
+
+let similar=perfumes
+.filter(x=>x!==p)
+.sort((a,b)=>similarity(b)-similarity(a))
+.slice(0,3)
+
+content.innerHTML=
+
+"<h2>"+p.name+"</h2>"+
+"<img src='"+p.image+"'>"+
+"<p><b>Precio:</b> $"+p.price+" MXN</p>"+
+
+"<h3>Salida</h3>"+p.top.join(", ")+
+"<h3>Corazón</h3>"+p.heart.join(", ")+
+"<h3>Fondo</h3>"+p.base.join(", ")+
+
+"<div class='similar'><h3>Perfumes similares</h3>"+
+similar.map(s=>"<p>"+s.name+"</p>").join("")+
+"</div><br><button onclick='closeModal()'>Cerrar</button>"
+
+modal.style.display="flex"
+}
+
+function closeModal(){
+document.getElementById("modal").style.display="none"
+}
+
+filterPerfumes()
+
+</script>
+
+</body>
+</html>
